@@ -1,0 +1,9 @@
+# ByteTrack tuned for sampled broadcast football footage.
+# Longer buffer helps preserve tracks through short occlusions; validate against labels.
+tracker_type: bytetrack
+track_high_thresh: 0.35
+track_low_thresh: 0.10
+new_track_thresh: 0.45
+track_buffer: 90
+match_thresh: 0.80
+fuse_score: true

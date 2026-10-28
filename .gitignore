@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.streamlit/secrets.toml
+runs/
+data/input/*.mp4
+data/input/*.avi
+data/input/*.mov
+models/*.pt
+weights/*.pt
