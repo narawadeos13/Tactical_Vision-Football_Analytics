@@ -7,11 +7,11 @@ class PlayerDetector:
     DEFAULT_THRESHOLDS = {0: 0.25, 1: 0.65, 2: 0.40, 3: 0.50}
     CLASS_NAMES = {0: "ball", 1: "goalkeeper", 2: "player", 3: "referee"}
 
-    def __init__(self, weights_path="models/player_detector.pt", thresholds=None, device=None):
+    def __init__(self, weights_path="model/player_detector.pt", thresholds=None, device=None):
         path = Path(weights_path)
         if not path.exists():
             raise FileNotFoundError(
-                f"Model weights not found: {path}. Place player_detector.pt in models/ "
+                f"Model weights not found: {path}. Place player_detector.pt in model/ "
                 "or select the correct weights path in the sidebar."
             )
         try:
