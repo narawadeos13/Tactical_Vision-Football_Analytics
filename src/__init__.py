@@ -1,1 +1,0 @@
-"""Football tactical analysis package."""

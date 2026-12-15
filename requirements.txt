@@ -1,10 +1,10 @@
-streamlit>=1.35
-ultralytics>=8.2
-opencv-python-headless>=4.9
-pandas>=2.0
-numpy>=1.24
-matplotlib>=3.7
-# Install a PyTorch build matching your local CUDA setup if using an NVIDIA GPU.
-torch
-
-plotly>=5.18
+streamlit>=1.30
+ultralytics
+opencv-python
+numpy
+pandas
+matplotlib
+scikit-learn
+openpyxl
+tqdm
+imageio-ffmpeg
