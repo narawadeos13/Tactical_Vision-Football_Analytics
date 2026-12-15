@@ -1,4 +1,4 @@
-# ⚽Tactical AI
+# ⚽ Football Tactical AI
 
 **Upload a match video. Track players, map movement to the pitch, and turn footage into tactical data.**
 
@@ -240,8 +240,7 @@ Treat generated metrics and events as analysis aids, and validate them against t
 
 ## License
 
-No license file is currently included in this repository. Add a `LICENSE` file before describing the project as open source or specifying reuse permissions.
-
+MIT Licence
 ---
 
 ## Author
