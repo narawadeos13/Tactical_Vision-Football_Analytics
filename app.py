@@ -20,6 +20,89 @@ from analytics import (event_summary, heatmaps_image, load_run, player_table, pl
 
 st.set_page_config(page_title="Tactical AI - Football Analytics", page_icon="⚽", layout="wide", initial_sidebar_state="expanded")
 
+
+# -----------------------------------------------------------------------------
+# Streamlit presentation layer (visual-only; analysis and pipeline logic unchanged)
+st.markdown("""<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root {
+  color-scheme: dark;
+  --ink:#f3f7f5; --muted:#bdcbc4; --panel:#14211c; --panel2:#1b2c24;
+  --line:rgba(190,216,201,.19); --lime:#d0f477; --mint:#70e0b2;
+}
+html, body, [class*="css"] { font-family:'Manrope',sans-serif; }
+.stApp { background:radial-gradient(ellipse at 78% 0%,rgba(68,130,96,.16),transparent 34%),#0b1410; color:var(--ink); }
+[data-testid="stHeader"] { background:rgba(11,20,16,.94); }
+.block-container { max-width:1500px; padding-top:2.1rem; padding-bottom:4rem; }
+/* Global text: explicit high-contrast defaults prevent Streamlit's dark text on dark panels. */
+.stApp, .stApp p, .stApp span, .stApp label, .stApp li,
+[data-testid="stMarkdownContainer"], [data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li, [data-testid="stText"],
+[data-testid="stCaptionContainer"], .stCaption, small { color:#e5eee9; }
+[data-testid="stMarkdownContainer"] h1, [data-testid="stMarkdownContainer"] h2,
+[data-testid="stMarkdownContainer"] h3, [data-testid="stMarkdownContainer"] h4 { color:#f6faf7 !important; letter-spacing:-.035em; }
+[data-testid="stMarkdownContainer"] h3 { margin-top:1.15rem; }
+.stApp a { color:#c9f477 !important; }
+.stApp code, .stApp pre { color:#e9f5ed !important; background:#17251e !important; }
+.stApp [data-testid="stCaptionContainer"] p { color:#bdcbc4 !important; }
+/* Sidebar */
+[data-testid="stSidebar"] { background:linear-gradient(180deg,#14221b 0%,#0e1913 100%); border-right:1px solid var(--line); }
+[data-testid="stSidebar"] * { color:#e8f0eb; }
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h1,
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2,
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h3 { color:#f6faf7 !important; }
+/* Inputs and selection controls */
+.stTextInput label, .stTextArea label, .stNumberInput label, .stSelectbox label,
+.stMultiSelect label, .stRadio label, .stCheckbox label, .stSlider label,
+.stFileUploader label, .stDateInput label, .stTimeInput label { color:#e8f0eb !important; font-weight:650; }
+.stTextInput input, .stTextArea textarea, .stNumberInput input,
+.stSelectbox [data-baseweb="select"] > div, .stMultiSelect [data-baseweb="select"] > div,
+[data-baseweb="input"] input { color:#f5faf6 !important; background:#1b2b23 !important; border-color:#52675a !important; }
+.stTextInput input::placeholder, .stTextArea textarea::placeholder { color:#aebeb4 !important; opacity:1; }
+[data-baseweb="select"] span, [data-baseweb="select"] input { color:#f5faf6 !important; }
+[data-baseweb="popover"], [data-baseweb="menu"], [role="listbox"], [role="option"] { background:#1b2b23 !important; color:#f4f8f5 !important; }
+[role="option"] *, [data-baseweb="menu"] * { color:#f4f8f5 !important; }
+.stRadio [role="radiogroup"] label, .stCheckbox label, .stToggle label { color:#e8f0eb !important; }
+.stFileUploader section { background:#1b2b23 !important; border:1px dashed #647b6b !important; }
+.stFileUploader section *, .stFileUploader small, .stFileUploader [data-testid="stFileUploaderDropzoneInstructions"] { color:#e5eee9 !important; }
+.stFileUploader button { background:#304638 !important; color:#ffffff !important; border:1px solid #718c78 !important; }
+/* Metrics, buttons, tabs and data */
+[data-testid="stMetric"] { background:linear-gradient(145deg,#20352a,#17271f); border:1px solid var(--line); border-radius:16px; padding:17px 18px; box-shadow:0 12px 30px rgba(0,0,0,.12); }
+[data-testid="stMetricLabel"] { color:#c0d0c5 !important; font-size:.72rem; text-transform:uppercase; letter-spacing:.1em; font-weight:800; }
+[data-testid="stMetricValue"] { color:var(--lime) !important; font-weight:800; letter-spacing:-.04em; }
+[data-testid="stMetricDelta"] { color:#dce9e1 !important; }
+.stButton>button, .stDownloadButton>button { border-radius:11px; border:1px solid rgba(208,244,119,.35); background:linear-gradient(135deg,#d0f477,#a9d85c); color:#142016 !important; font-weight:800; min-height:2.8rem; transition:all .18s ease; }
+.stButton>button *, .stDownloadButton>button * { color:#142016 !important; }
+.stButton>button:hover, .stDownloadButton>button:hover { border-color:#e5ffad; transform:translateY(-1px); box-shadow:0 8px 24px rgba(170,220,85,.16); }
+.stButton>button[kind="secondary"] { background:#263b30 !important; color:#f0f6f1 !important; border:1px solid #536b5b; }
+.stButton>button[kind="secondary"] * { color:#f0f6f1 !important; }
+.stTabs [data-baseweb="tab-list"] { gap:7px; background:#14221b; border:1px solid var(--line); padding:7px; border-radius:14px; }
+.stTabs [data-baseweb="tab"] { border-radius:9px; color:#c1d0c6 !important; font-weight:700; padding:10px 16px; }
+.stTabs [data-baseweb="tab"] * { color:inherit !important; }
+.stTabs [aria-selected="true"] { background:#304a39 !important; color:#e0ff9b !important; }
+.stTabs [data-baseweb="tab-highlight"] { background:var(--lime); }
+[data-testid="stDataFrame"], [data-testid="stTable"] { border:1px solid var(--line); border-radius:13px; overflow:hidden; }
+[data-testid="stDataFrame"] *, [data-testid="stTable"] * { color:#edf4ef; }
+[data-testid="stExpander"] { background:#192920; border:1px solid #43594a; border-radius:13px; }
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary * { color:#edf5ef !important; }
+[data-testid="stAlert"] { border-radius:12px; border:1px solid var(--line); }
+[data-testid="stAlert"] p, [data-testid="stAlert"] span { color:#f1f6f2 !important; }
+.stSlider [data-baseweb="slider"] div[role="slider"] { background:var(--lime); }
+.stSlider [data-testid="stTickBar"] * { color:#d4e0d8 !important; }
+hr { border-color:var(--line); }
+/* Hero and section hierarchy */
+.tactical-hero { position:relative; overflow:hidden; padding:30px 34px; margin:0 0 24px; border-radius:22px; border:1px solid rgba(180,220,195,.22); background:linear-gradient(112deg,#203d2d,#12251b 62%,#1c3828); box-shadow:0 22px 55px rgba(0,0,0,.22); }
+.tactical-hero:after { content:' '; position:absolute; width:360px;height:360px;right:-70px;top:-180px;border:1px solid rgba(208,244,119,.24);border-radius:50%;box-shadow:0 0 0 35px rgba(208,244,119,.035),0 0 0 75px rgba(208,244,119,.025); }
+.hero-kicker { color:var(--lime) !important; font:500 11px 'DM Mono',monospace; letter-spacing:.22em; text-transform:uppercase; }
+.hero-title { color:#f5faf6 !important; font-size:clamp(30px,4vw,48px); line-height:1.05; font-weight:800; letter-spacing:-.065em; margin:12px 0 10px; }
+.hero-title span { color:var(--lime) !important; }
+.hero-sub { color:#d0ddd4 !important; font-size:14px; max-width:760px; line-height:1.7; }
+.hero-foot { display:flex; gap:9px; flex-wrap:wrap; margin-top:22px; }
+.hero-chip { border:1px solid rgba(208,244,119,.3); background:rgba(208,244,119,.09); color:#e8f3dd !important; padding:7px 11px; border-radius:99px; font:11px 'DM Mono',monospace; letter-spacing:.04em; }
+.section-eyebrow { color:var(--mint) !important; font:500 10px 'DM Mono',monospace; letter-spacing:.2em; text-transform:uppercase; margin-bottom:5px; }
+@media(max-width:760px){.block-container{padding:1rem}.tactical-hero{padding:23px}.hero-title{font-size:31px}}
+</style>""", unsafe_allow_html=True)
+
 ROOT = Path(__file__).resolve().parent
 PIPE = ROOT / "match_auto_pipeline"
 DATA, OUT = PIPE / "data", PIPE / "outputs"
@@ -81,7 +164,8 @@ def cached_players(sig, _run):
 
 # ----------------------------------------------------------------------------- sidebar: inputs
 with st.sidebar:
-    st.header("⚙️ Match setup")
+    st.markdown("<div class='section-eyebrow'>TACTICAL VISION / CONTROL ROOM</div>", unsafe_allow_html=True)
+    st.header("Match setup")
     st.subheader("1. Files")
     uploaded_video = st.file_uploader("Match clip", type=["mp4", "avi", "mov"],
                                       help="Use one continuous camera shot (no cuts / replays) for best pitch mapping.")
@@ -134,9 +218,14 @@ ENV = {"PIPELINE_WEIGHTS": str(weights) if detector.startswith("Generic") else s
        "PIPELINE_FIRST_TEAM_RIGHT": "1" if attack_right else "0", "PYTHONIOENCODING": "utf-8"}
 
 # ----------------------------------------------------------------------------- execution hub
-st.title("⚽ Tactical Vision: Football Analytics")
-st.caption("Players, ball and referee tracked on a calibrated pitch → events, SPADL actions, lineups, distance and speed in metres.")
-st.markdown("### 🚀 Execution Hub")
+st.markdown("""<section class="tactical-hero">
+<div class="hero-kicker">MATCH INTELLIGENCE / COMPUTER VISION</div>
+<div class="hero-title">TACTICAL <span>VISION</span></div>
+<div class="hero-sub">A football analysis workspace built around player tracking, calibrated pitch coordinates, event intelligence and performance metrics. From raw match footage to actionable tactical insight.</div>
+<div class="hero-foot"><span class="hero-chip">YOLOv8 + ByteTrack</span><span class="hero-chip">SPADL EVENTS</span><span class="hero-chip">PITCH MAPPING</span><span class="hero-chip">PLAYER PERFORMANCE</span></div>
+</section>""", unsafe_allow_html=True)
+st.markdown("<div class='section-eyebrow'>01 / Match workflow</div>", unsafe_allow_html=True)
+st.markdown("### Execution hub")
 st.markdown(f"{'✅' if have('calibration.json') else '⬜'} pitch calibrated  ·  {'✅' if have('kits.json') else '⬜'} kit colours  ·  "
             f"{'✅' if have('tracks.csv') else '⬜'} tracked  ·  {'✅' if have('track_map.csv') else '⬜'} players identified  ·  "
             f"{'✅' if have('match_data.xlsx') else '⬜'} events built")
