@@ -239,8 +239,7 @@ Treat generated metrics and events as analysis aids, and validate them against t
 ---
 
 ## License
-
-MIT Licence
+- MIT Licence
 ---
 
 ## Author
