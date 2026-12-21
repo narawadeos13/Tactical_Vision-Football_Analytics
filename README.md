@@ -8,23 +8,6 @@ Built to explore how computer vision and football analytics can connect raw matc
 
 ---
 
-## Analytical and Problem-Solving Perspective
-
-The project explores how unstructured match footage can be converted into structured information for tactical review. It connects computer vision, tracking, spatial mapping and visual analytics in one workflow.
-
-**Capabilities demonstrated**
-- Breaking a complex video-analysis problem into pipeline stages
-- Integrating detection, tracking and spatial calibration components
-- Converting visual observations into structured datasets
-- Building dashboards and exports to support tactical review
-- Identifying reliability limits and the need for validation before decisions are made
-
-**Portfolio themes:** Applied problem-solving · Technology integration · Sports performance analytics · Data-driven decision support · Iterative development
-
-The generated events and movement metrics are estimates. They should be checked against footage before being used for formal player or team evaluation.
-
----
-
 ## What it does
 
 ```
